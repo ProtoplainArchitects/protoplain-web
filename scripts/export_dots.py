@@ -45,7 +45,10 @@ SITE = {
 
 # 名稱裡沒有網站作品名的專案，依 pp-archive data/works-match.csv（CH8 實績對照）指定代碼
 # 110149A 大明文創會館為 CH8 對照推定，待確認
+# 進行中專案在 elevation-data 的名稱會換成「進行中專案」，關鍵字對不到，也要在這裡指定
 CODES = {
+    '114185A': 'office-in-yuanlin',
+    '112159A': 'jiji-railway-foothills-market',
     '114188A': 'crematorium-in-changhua',
     '114190L': 'toushe-landscape-project',
     '111156A': 'dacun-community-center',
