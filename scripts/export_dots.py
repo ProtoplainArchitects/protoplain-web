@@ -50,7 +50,7 @@ CODES = {
     '114185A': 'office-in-yuanlin',
     '112159A': 'jiji-railway-foothills-market',
     '114196A': 'taipower-yuchi-service-office',
-    # 105074AI 洸庭：CH8 對照信心為「可能」（只有地區與類型相符），待確認
+    # 105074AI 洸庭：CH8 對照信心為「可能」，2026-12-03 經同仁確認為同一案
     '105074AI': 'radiant-court',
     # 填冶與鑛客同屬 109135CA 礦山藝術季，一案一點，點連到排在前面的鑛客
     '114188A': 'crematorium-in-changhua',
