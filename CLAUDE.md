@@ -25,9 +25,12 @@ src/content/works/<slug>/   一件作品一個資料夾
   manual/                   組裝說明書逐頁圖（同上）
 src/pages/                  中文在根目錄，英文在 /en/
 src/components/             HomeStage（首頁兩軸滿版照）、AwardsFeature（首頁獲獎）
+                            ProjectIndex（索引頁：歷年專案文字總表）
                             WorkGrid（列表）、WorkParticles（作品分布：時間／地點微塵）、DotField（歷年專案微塵）、WorkDetail（作品頁）
                             PhotoStrip（照片橫卷）、Lightbox（放大檢視）
                             ConstructionVideo、TectonicViewer、ManualReader（影片、模型、說明書）
+src/data/project-index.json 索引頁的歷年專案（scripts/export_index.py 由 pp-archive 匯出，只含年份、類別、類型、縣市）
+src/data/index-meta.ts    網站作品在索引頁的類別、類型、縣市，新增作品時補一筆
 src/data/builds.ts          哪些作品有影片、模型、說明書，以及這些作品每張照片的說明與分組
 src/lib/photos.ts           讀取各作品 photos/ 資料夾
 src/styles/pp-tokens.css    本所視覺 token，取自 pp-brand skill，不要在這裡改色

@@ -45,7 +45,14 @@ SITE = {
 
 # 名稱裡沒有網站作品名的專案，依 pp-archive data/works-match.csv（CH8 實績對照）指定代碼
 # 110149A 大明文創會館為 CH8 對照推定，待確認
+# 進行中專案在 elevation-data 的名稱會換成「進行中專案」，關鍵字對不到，也要在這裡指定
 CODES = {
+    '114185A': 'office-in-yuanlin',
+    '112159A': 'jiji-railway-foothills-market',
+    '114196A': 'taipower-yuchi-service-office',
+    # 105074AI 洸庭：CH8 對照信心為「可能」，2026-12-03 經同仁確認為同一案
+    '105074AI': 'radiant-court',
+    # 填冶與鑛客同屬 109135CA 礦山藝術季，一案一點，點連到排在前面的鑛客
     '114188A': 'crematorium-in-changhua',
     '114190L': 'toushe-landscape-project',
     '111156A': 'dacun-community-center',

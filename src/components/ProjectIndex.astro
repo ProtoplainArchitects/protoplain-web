@@ -1,0 +1,174 @@
+---
+// 索引：歷年專案的文字總表。已上站的作品列出案名、可點進作品頁，滑過時右側出現代表照；
+// 其餘專案只列年份、類別、類型、縣市（資料由 scripts/export_index.py 從 pp-archive 匯出，不含案名與業主）。
+// 依作品頁的規則，頁面上不放流水號與件數。
+import { getImage } from 'astro:assets';
+import rows from '../data/project-index.json';
+import { categories, en, workMeta } from '../data/index-meta';
+import { getEnglishIds, getWorks, workUrl, type Lang } from '../lib/works';
+import { heroOf } from '../lib/photos';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (zh: string, e: string) => (lang === 'en' ? e : zh);
+const label = (s: string) => (lang === 'en' ? (en[s] ?? s) : s);
+
+type Row = { y: number | null; c: string; t: string; p: string; title?: string; href?: string; img?: string; draft?: boolean; ongoing?: boolean };
+
+const works = await getWorks();
+const enIds = await getEnglishIds();
+const visible = new Set(works.map((w) => w.id));
+
+const named: Row[] = await Promise.all(
+  works.map(async (w) => {
+    const [c = '', ty = '', p = ''] = workMeta[w.id] ?? [];
+    const hero = heroOf(w);
+    return {
+      y: w.data.year, c, t: ty, p,
+      title: lang === 'en' ? (w.data.titleEn ?? w.data.title) : w.data.title,
+      href: lang === 'en' && !enIds.has(w.id) ? workUrl(w.id, 'zh') : workUrl(w.id, lang),
+      img: hero ? (await getImage({ src: hero.src, width: 720, format: 'webp' })).src : undefined,
+      draft: w.data.draft,
+    };
+  }),
+);
+// 已經以作品頁出現的專案不重複列
+const anon: Row[] = (rows as { y: number | null; c: string; t: string; p: string; s: string | null; o?: number }[])
+  .filter((r) => !(r.s && visible.has(r.s)))
+  .map((r) => ({ y: r.y, c: r.c, t: r.t, p: r.p, ongoing: !!r.o }));
+
+const years = [...new Set([...named, ...anon].map((r) => r.y))].sort((a, b) => (b ?? 0) - (a ?? 0));
+const groups = years.map((y) => ({
+  y,
+  rows: [...named.filter((r) => r.y === y).sort((a, b) => a.title!.localeCompare(b.title!, 'zh-Hant')), ...anon.filter((r) => r.y === y)],
+}));
+const used = categories.filter((c) => [...named, ...anon].some((r) => r.c === c));
+---
+<div class="ix">
+  <div class="ix-bar">
+    <div class="filter" role="group" aria-label={t('依類別篩選', 'Filter by category')}>
+      <button type="button" data-ix-cat="all" aria-pressed="true">{t('全部', 'All')}</button>
+      {used.map((c) => <button type="button" data-ix-cat={c} aria-pressed="false">{label(c)}</button>)}
+    </div>
+    <button type="button" class="ix-only" data-ix-only aria-pressed="false">{t('只看有作品頁的', 'With project page only')}</button>
+  </div>
+
+  <div class="ix-head" aria-hidden="true">
+    <span>{t('年份', 'Year')}</span><span>{t('案名', 'Project')}</span><span>{t('類別', 'Category')}</span><span>{t('類型', 'Type')}</span><span>{t('地點', 'Location')}</span>
+  </div>
+  {groups.map((g) => (
+    <section class="ix-year" aria-label={g.y ? String(g.y) : t('年份未註', 'Undated')}>
+      <span class="ix-y pp-data">{g.y ?? t('未註', 'n.d.')}</span>
+      <ul>
+        {g.rows.map((r) => {
+          const cells = (
+            <>
+              <span class="ix-title">
+                {r.title ?? <span class="ix-blank"><span class="sr">{r.ongoing ? t('進行中，未公開', 'In progress, undisclosed') : t('未公開', 'Undisclosed')}</span></span>}
+                {r.ongoing && <span class="ix-note">{t('進行中', 'In progress')}</span>}
+                {r.draft && <span class="draft-flag">draft</span>}
+              </span>
+              <span>{label(r.c)}</span>
+              <span>{label(r.t)}</span>
+              <span>{label(r.p)}</span>
+            </>
+          );
+          return (
+            <li class:list={['ix-row', { 'is-named': !!r.href }]} data-cat={r.c}>
+              {r.href ? <a href={r.href} data-img={r.img}>{cells}</a> : <div>{cells}</div>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+  <p class="ix-foot">{t(
+    '有案名的列可以點進作品頁。其餘專案只列年份、類別、類型與縣市；類型與縣市判讀不出來的留空。',
+    'Rows with a name link to the project page. Other projects are listed by year, category, type and county only; cells are left blank where these could not be determined.',
+  )}</p>
+  <figure class="ix-preview" aria-hidden="true"><img alt="" /></figure>
+</div>
+
+<style>
+  .ix { --ix-cols: 56px minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); position: relative; }
+  .ix-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--pp-space-xs) var(--pp-space-md); margin-bottom: var(--pp-space-lg); }
+  .ix-bar .filter { margin-bottom: 0; }
+  .ix-only { font: inherit; font-size: var(--pp-fs-caption); color: var(--pp-ink-hint); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  .ix-only:hover, .ix-only[aria-pressed='true'] { color: var(--pp-ink); }
+
+  /* 桌機：左側總表佔六成，右側留給滑過時的照片 */
+  .ix-head, .ix-year { max-width: 62%; }
+  .ix-head { display: grid; grid-template-columns: var(--ix-cols); gap: var(--pp-space-sm); padding-bottom: var(--pp-space-xs); border-bottom: var(--pp-border-width) solid var(--pp-ink); font-size: var(--pp-fs-caption); color: var(--pp-ink-hint); }
+  .ix-year { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--pp-space-sm); padding: var(--pp-space-sm) 0; border-bottom: var(--pp-border-width) solid var(--pp-line); }
+  .ix-y { color: var(--pp-ink); line-height: 22px; position: sticky; top: var(--pp-space-xs); align-self: start; }
+  .ix-year ul { list-style: none; margin: 0; padding: 0; }
+  .ix-row > * { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--pp-space-sm); align-items: baseline; line-height: 22px; font-size: var(--pp-fs-caption); color: var(--pp-ink-hint); }
+  .ix-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ix-row a:hover { text-decoration: none; background: var(--pp-bg-card-sub); }
+  .ix-title { display: flex; align-items: baseline; gap: var(--pp-space-xs); }
+  .is-named .ix-title { color: var(--pp-ink); font-size: var(--pp-fs-body); font-weight: var(--pp-fw-medium); }
+  .ix-blank { display: inline-block; width: 28px; align-self: center; border-top: var(--pp-border-width) solid var(--pp-line-strong); flex: none; }
+  .ix-note { font-size: var(--pp-fs-caption); }
+  .ix-row .draft-flag { margin: 0; font-weight: var(--pp-fw-regular); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ix-foot { max-width: 62%; margin: var(--pp-space-md) 0 0; font-size: var(--pp-fs-caption); color: var(--pp-ink-hint); }
+
+  .ix-preview { position: fixed; right: var(--pp-space-md); top: 50%; transform: translateY(-50%); width: calc(38% - var(--pp-space-md) * 3); margin: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .ix-preview.is-on { opacity: 1; }
+  .ix-preview img { display: block; width: 100%; max-height: 70vh; object-fit: contain; object-position: right center; border-radius: var(--pp-radius-control); }
+
+  @media (max-width: 900px) {
+    .ix-head, .ix-year, .ix-foot { max-width: none; }
+    .ix-preview { display: none; }
+  }
+  @media (max-width: 640px) {
+    .ix-head { display: none; }
+    .ix-year { grid-template-columns: 44px minmax(0, 1fr); border-top: 0; }
+    .ix-row > * { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .ix-row > * > :nth-child(2) { display: none; }
+    .ix-row .ix-title { flex-wrap: wrap; white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ix-preview { transition: none; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.ix');
+  if (root) {
+    const cats = root.querySelectorAll<HTMLButtonElement>('[data-ix-cat]');
+    const only = root.querySelector<HTMLButtonElement>('[data-ix-only]')!;
+    const rows = root.querySelectorAll<HTMLElement>('.ix-row');
+    const years = root.querySelectorAll<HTMLElement>('.ix-year');
+    let cat = 'all';
+    const apply = () => {
+      const named = only.getAttribute('aria-pressed') === 'true';
+      rows.forEach((r) => { r.hidden = !((cat === 'all' || r.dataset.cat === cat) && (!named || r.classList.contains('is-named'))); });
+      years.forEach((y) => { y.hidden = !y.querySelector('.ix-row:not([hidden])'); });
+    };
+    cats.forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.ixCat!;
+      cats.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }));
+    only.addEventListener('click', () => {
+      only.setAttribute('aria-pressed', String(only.getAttribute('aria-pressed') !== 'true'));
+      apply();
+    });
+
+    // 滑過或鍵盤聚焦有案名的列時，右側換成該作品的代表照；圖到了才顯示
+    const fig = root.querySelector<HTMLElement>('.ix-preview')!;
+    const img = fig.querySelector('img')!;
+    const show = (src?: string) => {
+      if (!src) return fig.classList.remove('is-on');
+      if (img.getAttribute('src') === src) return fig.classList.add('is-on');
+      fig.classList.remove('is-on');
+      img.onload = () => fig.classList.add('is-on');
+      img.src = src;
+    };
+    root.querySelectorAll<HTMLAnchorElement>('a[data-img]').forEach((a) => {
+      a.addEventListener('mouseenter', () => show(a.dataset.img));
+      a.addEventListener('focus', () => show(a.dataset.img));
+      a.addEventListener('mouseleave', () => show());
+      a.addEventListener('blur', () => show());
+    });
+  }
+</script>
