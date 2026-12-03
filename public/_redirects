@@ -1,0 +1,3 @@
+# 索引頁少了結尾斜線時，Cloudflare 會把 /index 當成首頁 index.html 轉回首頁，這裡導回索引頁
+/index      /index/      301
+/en/index   /en/index/   301
