@@ -38,10 +38,10 @@ export const workMeta: Record<string, [category: string, type: string, county: s
   'zhou-house-in-shengang': ['建築', '住宅', '彰化縣'],
 };
 
-export const categories = ['建築', '室內', '景觀', '規劃', '展覽', '行政'] as const;
+export const categories = ['建築', '室內', '景觀', '規劃', '展覽'] as const;
 
 export const en: Record<string, string> = {
-  建築: 'Architecture', 室內: 'Interior', 景觀: 'Landscape', 規劃: 'Planning', 展覽: 'Exhibition', 行政: 'Permit service',
+  建築: 'Architecture', 室內: 'Interior', 景觀: 'Landscape', 規劃: 'Planning', 展覽: 'Exhibition',
   住宅: 'House', 集合住宅: 'Housing', 社會住宅: 'Social housing', 宿舍: 'Dormitory', 教育: 'Education',
   醫療福祉: 'Health & care', 宗教與殯葬: 'Religious & funerary', 文化設施: 'Cultural', 運動設施: 'Sports',
   公共建築: 'Public building', 竹構築: 'Bamboo structure', 公共藝術: 'Public art', 廠辦: 'Industrial',

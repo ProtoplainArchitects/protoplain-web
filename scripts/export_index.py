@@ -3,7 +3,8 @@
 用法：
     python3 -I scripts/export_index.py <elevation-data.json> [--check]
 
-只輸出白名單欄位：年份、類別（建築／室內／景觀／規劃／展覽／行政）、類型（住宅、教育……）、
+行政服務（代辦執照、變更使用等，代碼字尾 D 或性質為行政）不算設計作品，不列入總表。
+只輸出白名單欄位：年份、類別（建築／室內／景觀／規劃／展覽）、類型（住宅、教育……）、
 縣市，以及對上網站作品時的 slug。專案名稱、代碼、業主、狀態、得獎、金額都不寫出；
 類型與縣市是從名稱裡的關鍵字判讀出來的通稱，判讀不出來就留空。
 列的順序依年份、類別、類型排，不沿用代碼順序。
@@ -124,7 +125,7 @@ def main():
             print(row['y'], row['c'], row['t'] or '—', row['p'] or '—', row['s'] or '', '<<', p['name'], '|', ';'.join(p['works'])[:50])
         return
 
-    out = sorted((r for r, _ in rows), key=lambda r: (-(r['y'] or 0), r['c'], r['t'], r['p']))
+    out = sorted((r for r, _ in rows if r['c'] != '行政'), key=lambda r: (-(r['y'] or 0), r['c'], r['t'], r['p']))
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f'寫入 {OUT.name}：{len(out)} 列，{sum(1 for r in out if r["s"])} 列對上網站作品，'
           f'{sum(1 for r in out if not r["t"])} 列類型留空，{sum(1 for r in out if not r["p"])} 列縣市留空')
