@@ -1,0 +1,37 @@
+# 相依套件自動升級（Dependabot version updates）
+# 每週一早上開升級 PR，CI（.github/workflows/ci.yml）跑 check 與 build 把關，
+# 由主持建築師看過 Cloudflare 預覽後合併；不自動合併（main 合併即上線）。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Taipei
+    # 新版發布滿 3 天才提（避開剛上架就被撤下或遭投毒的版本）；安全性更新不受此限
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      # Astro 本體與官方整合套件一起升，避免版本互相卡住
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+      # 其餘小版本與修補版併成一張 PR；主版本（major）各自單獨開，方便判斷
+      minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Asia/Taipei
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
