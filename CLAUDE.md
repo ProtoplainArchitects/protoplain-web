@@ -104,4 +104,5 @@ docs/                       slug 對照表、內容待處理清單
 - 不要自行把 `draft: true` 改成 `false`，除非 PR 說明裡寫明 `review` 的每一項都處理完了。
 - 不要改 `src/styles/pp-tokens.css`，視覺 token 以 pp-brand skill 為準。
 - 新增套件要在 PR 說明寫理由；版本鎖定確切版號，不用 `^`。
+- 套件升級由 Dependabot 每週一開 PR（設定在 `.github/dependabot.yml`），`.github/workflows/ci.yml` 跑 `check` 與 `build` 把關。CI 綠燈、預覽網址看過再合併；不開自動合併，因為 `main` 合併即上線。
 - 不要提交 `dist/`、`node_modules/`、原始高解析圖或影片。
