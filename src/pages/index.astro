@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HomeStage from '../components/HomeStage.astro';
 import AwardsFeature from '../components/AwardsFeature.astro';
+import CardFeature from '../components/CardFeature.astro';
 import { getWorks } from '../lib/works';
 
 const works = await getWorks();
@@ -17,4 +18,5 @@ const works = await getWorks();
     <p class="home-more" data-reveal><a href="/works/">看全部作品 →</a></p>
   </section>
   <AwardsFeature lang="zh" />
+  <CardFeature />
 </Base>

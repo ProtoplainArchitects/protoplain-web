@@ -1,0 +1,67 @@
+---
+// 初樸卡片：一年一列，新到舊；左欄年份與卡面文字，右欄照片橫卷。最新一年放大。
+import Base from '../../layouts/Base.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { cardPhotos, getCards } from '../../lib/cards';
+
+const cards = await Promise.all((await getCards()).map(async (c) => ({ ...c, photos: await cardPhotos(c) })));
+---
+<Base lang="zh" title="初樸卡片" description="初樸建築師事務所歷年卡片，一年一張。">
+  <h1 class="cards-title">初樸卡片</h1>
+  <p class="cards-lead">一年一張，自己動手做。</p>
+  {cards.map((c, i) => (
+    <section class:list={['card-year', i === 0 && 'is-latest']} id={c.id} aria-label={`${c.id} ${c.data.ganzhi}`}>
+      <div class="card-text">
+        <h2>{c.id}<span>{c.data.ganzhi}</span></h2>
+        {c.data.text.length > 0 && <p>{c.data.text.map((t, n) => <>{n > 0 && <br />}{t}</>)}</p>}
+        {c.data.material && <p class="card-material">{c.data.material}</p>}
+        {c.data.draft && <span class="draft-flag">草稿</span>}
+      </div>
+      <div class="card-photos">
+        {c.photos.length > 0
+          ? <PhotoStrip items={c.photos} title={`${c.id} 卡片`} group={`card-${c.id}`} size={i === 0 ? 'l' : 's'} />
+          : <p class="card-missing">照片待補</p>}
+      </div>
+    </section>
+  ))}
+  <Lightbox />
+</Base>
+
+<style>
+  .cards-title { margin-bottom: 4px; }
+  .cards-lead { margin: 0 0 var(--pp-space-xl); color: var(--pp-ink-sub); }
+  .card-year { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--pp-space-md); scroll-margin-top: var(--pp-space-md); }
+  .card-year + .card-year { margin-top: calc(var(--pp-space-xl) * 1.5); }
+  .card-text h2 { margin: 0 0 var(--pp-space-xs); font-size: var(--pp-fs-h1); font-weight: var(--pp-fw-regular); line-height: 1.5; display: flex; align-items: baseline; gap: var(--pp-space-xs); }
+  .card-text h2 span { font-size: var(--pp-fs-body); color: var(--pp-ink-sub); }
+  .card-text p { margin: 0; color: var(--pp-ink-sub); }
+  .card-text .card-material { margin-top: var(--pp-space-xs); font-size: var(--pp-fs-caption); }
+  .card-missing { margin: 0; height: 320px; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: var(--pp-ink-sub); background: var(--pp-bg-card-sub); border-radius: var(--pp-radius-control); }
+
+  /* 橫卷左緣對齊右欄，只往右貼到畫面邊緣 */
+  .card-photos :global(.ps) { --h: 320px; margin-left: 0; }
+  .is-latest .card-photos :global(.ps) { --h: min(72vh, 520px); }
+  .card-photos :global(.ps-track) { padding-left: 0; scroll-padding-left: 0; }
+  .card-photos :global(.ps-bar) { padding-left: 0; }
+
+  .card-photos :global(.ps.is-fit .ps-bar) { visibility: hidden; }
+
+  @media (max-width: 760px) {
+    .card-year { grid-template-columns: 1fr; gap: var(--pp-space-sm); }
+    /* 手機：年份、照片、卡面文字 */
+    .card-text { display: contents; }
+    .card-text h2 { order: 1; margin: 0; }
+    .card-photos { order: 2; min-width: 0; }
+    .card-text p, .card-text .draft-flag { order: 3; }
+    .card-text .card-material { margin-top: 0; }
+    .card-photos :global(.ps) { --h: 230px; margin-left: calc(var(--pp-space-md) * -1); }
+    .is-latest .card-photos :global(.ps) { --h: 380px; }
+    .card-photos :global(.ps-track) { padding-left: var(--pp-space-md); scroll-padding-left: var(--pp-space-md); }
+    .card-photos :global(.ps-bar) { padding-left: var(--pp-space-md); }
+    /* 同一列等高，寬的照片往右捲著看 */
+    .card-photos :global(.ps-track li) { max-width: none; }
+    .card-photos :global(.ps-track a) { max-height: none; }
+    .card-missing { height: 230px; }
+  }
+</style>

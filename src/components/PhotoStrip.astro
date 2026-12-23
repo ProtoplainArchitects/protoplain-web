@@ -93,6 +93,7 @@ const widths = (w: number) => (size === 'l' ? [640, 1000, 1400, 1800] : [320, 48
       fill.style.transform = `scaleX(${lis.length > 1 ? (at + 1) / lis.length : 1})`;
       prev.disabled = x <= 2;
       next.disabled = max <= 0 || x >= max - 2;
+      ps.classList.toggle('is-fit', max <= 2); // 全部照片都看得到，不必捲
     };
     const go = (i: number) => {
       const li = lis[Math.max(0, Math.min(lis.length - 1, i))];
