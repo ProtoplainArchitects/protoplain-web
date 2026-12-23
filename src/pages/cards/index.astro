@@ -7,9 +7,9 @@ import { cardPhotos, getCards } from '../../lib/cards';
 
 const cards = await Promise.all((await getCards()).map(async (c) => ({ ...c, photos: await cardPhotos(c) })));
 ---
-<Base lang="zh" title="初樸卡片" description="初樸建築師事務所歷年卡片，一年一張。">
+<Base lang="zh" title="初樸卡片" description="初樸建築師事務所歷年卡片，一年一張。當下關注的事，經過手，化成祝福。">
   <h1 class="cards-title">初樸卡片</h1>
-  <p class="cards-lead">一年一張，自己動手做。</p>
+  <p class="cards-lead">當下關注的事，經過手，化成祝福。</p>
   {cards.map((c, i) => (
     <section class:list={['card-year', i === 0 && 'is-latest']} id={c.id} aria-label={`${c.id} ${c.data.ganzhi}`}>
       <div class="card-text">
