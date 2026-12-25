@@ -23,10 +23,12 @@ src/content/works/<slug>/   一件作品一個資料夾
                             render-NN（情境模擬）、drawing-NN（圖面與模型照）；說明寫在 index.md 的 captions
   gallery/                  有模型的作品（列在 builds.ts）的照片，說明與分組寫在 builds.ts
   manual/                   組裝說明書逐頁圖（同上）
+src/content/cards/<西元年>/  初樸卡片，一年一個資料夾：index.md（干支、卡面文字）＋photos/（01.jpg 起，檔名就是順序）
 src/pages/                  中文在根目錄，英文在 /en/
 src/components/             HomeStage（首頁兩軸滿版照）、AwardsFeature（首頁獲獎）
                             ProjectIndex（索引頁：歷年專案文字總表）
                             WorkGrid（列表）、WorkParticles（作品分布：時間／地點微塵）、DotField（歷年專案微塵）、WorkDetail（作品頁）
+                            CardFeature（首頁最新一張初樸卡片）
                             PhotoStrip（照片橫卷）、Lightbox（放大檢視）
                             ConstructionVideo、TectonicViewer、ManualReader（影片、模型、說明書）
 src/data/project-index.json 索引頁的歷年專案（scripts/export_index.py 由 pp-archive 匯出，只含年份、類別、類型、縣市）
@@ -60,6 +62,13 @@ docs/                       slug 對照表、內容待處理清單
 4. 圖片：只放網頁用的壓縮圖（長邊 2500px 以內、單檔 5 MB 以內、去除 EXIF 與 GPS）。原圖留在初樸雲端AI中心或 NAS，不進 repo。影片不進 repo。
 5. `npm run build` 通過後開 PR，在 PR 說明列出：新增的 slug、是否含英文頁、待確認事項。
 6. 由主持建築師看過 Cloudflare 預覽網址後合併。任何人都不直接推 `main`。
+
+## 新增一年的初樸卡片
+
+1. 複製前一年的 `src/content/cards/<西元年>/`，改成新年份。
+2. `photos/` 換成當年照片：`01.jpg` 是封面，長邊 1800px、去除 EXIF 與 GPS。照片裡不要有建築師簽名、地址；有可辨識人物的先取得同意。
+3. `index.md` 改干支、卡面文字（照實體卡片抄錄）與照片說明；材料查證過才填 `material`。
+4. 開 PR。頁面排序、首頁那一張、`/cards/<西元年>/` 短網址都會自動更新。實體卡片的 QR code 印 `https://protoplain.com/cards/<西元年>/`。
 
 ## 內容規範（硬性，違反就退回）
 
@@ -107,4 +116,5 @@ docs/                       slug 對照表、內容待處理清單
 - 不要自行把 `draft: true` 改成 `false`，除非 PR 說明裡寫明 `review` 的每一項都處理完了。
 - 不要改 `src/styles/pp-tokens.css`，視覺 token 以 pp-brand skill 為準。
 - 新增套件要在 PR 說明寫理由；版本鎖定確切版號，不用 `^`。
+- 套件升級由 Dependabot 每週一開 PR（設定在 `.github/dependabot.yml`），`.github/workflows/ci.yml` 跑 `check` 與 `build` 把關。CI 綠燈、預覽網址看過再合併；不開自動合併，因為 `main` 合併即上線。
 - 不要提交 `dist/`、`node_modules/`、原始高解析圖或影片。

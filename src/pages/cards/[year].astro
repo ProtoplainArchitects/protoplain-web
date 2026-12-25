@@ -1,0 +1,22 @@
+---
+// 短網址 /cards/<西元年>/：立刻轉到 /cards/ 該年那一列，給實體卡片的 QR code 用。
+// 用靜態頁轉，不靠託管平台的轉址功能。
+import { getCards } from '../../lib/cards';
+
+export async function getStaticPaths() {
+  return (await getCards()).map((c) => ({ params: { year: c.id } }));
+}
+const to = `/cards/#${Astro.params.year}`;
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL('/cards/', Astro.site)} />
+    <title>初樸卡片｜初樸建築師事務所</title>
+  </head>
+  <body><a href={to}>初樸卡片</a></body>
+</html>

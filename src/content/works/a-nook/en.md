@@ -21,7 +21,7 @@ A  Nook not only addresses the functional needs of its tenants, but also opens  
 - Landscape Design：ProtoPlain Tectonic Construction Engineering Co., Ltd.
 - Construction Team：Bao Xiang Construction
 - Architectural Photography：ProtoPlain Architects
-- Location：No. 49, Jianguo Road, West District, Taichung City
+- Location：West District, Taichung
 - Site Area：295 m2
 - Building Coverage：184.61 m2
 - Total Floor Area：1557.73 m2
