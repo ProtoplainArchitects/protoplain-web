@@ -16,7 +16,8 @@ export default defineConfig({
   integrations: [
     // sitemap-index.xml 只列正式建置的頁面（draft 不會產生頁面，自然不在內）
     sitemap({
-      filter: (page) => !page.endsWith('/404/'),
+      // /cards/<年>/ 只是轉到 /cards/ 該年那一列的短網址，不列入
+      filter: (page) => !page.endsWith('/404/') && !/\/cards\/\d{4}\/$/.test(page),
       i18n: {
         defaultLocale: 'zh-tw',
         locales: { 'zh-tw': 'zh-Hant-TW', en: 'en' },

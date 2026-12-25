@@ -5,7 +5,7 @@ export type Work = CollectionEntry<'works'>;
 
 // 本機開發一律顯示 draft；Cloudflare 預覽建置設 PUBLIC_SHOW_DRAFTS=true 時也顯示，讓審稿看得到。
 // 開放索引的正式建置（PUBLIC_INDEXABLE=true）永遠不顯示，就算預覽變數誤設到正式環境也不會發布 draft。
-const showDrafts =
+export const showDrafts =
   import.meta.env.DEV ||
   (import.meta.env.PUBLIC_SHOW_DRAFTS === 'true' && import.meta.env.PUBLIC_INDEXABLE !== 'true');
 

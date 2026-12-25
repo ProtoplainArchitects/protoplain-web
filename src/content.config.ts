@@ -39,4 +39,22 @@ const worksEn = defineCollection({
   }),
 });
 
-export const collections = { works, worksEn };
+// 初樸卡片，一年一個資料夾：src/content/cards/<西元年>/
+//   index.md  干支、卡面文字
+//   photos/   01.jpg、02.jpg……檔名就是順序，第一張是封面
+const cards = defineCollection({
+  loader: glob({ pattern: '*/index.md', base: './src/content/cards', generateId: slugFromPath }),
+  schema: z.object({
+    ganzhi: z.string(),
+    // 卡面上的文字，一行一項，照實體卡片抄錄；沒有就不寫
+    text: z.array(z.string()).default([]),
+    // 材料查證過才填
+    material: z.string().optional(),
+    // 照片說明（放大檢視與替代文字用），鍵是檔名，例如 "01"
+    captions: z.record(z.string(), z.string()).default({}),
+    draft: z.boolean().default(false),
+    review: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { works, worksEn, cards };
