@@ -7,7 +7,7 @@ import { cardPhotos, getCards } from '../../lib/cards';
 
 const cards = await Promise.all((await getCards()).map(async (c) => ({ ...c, photos: await cardPhotos(c) })));
 ---
-<Base lang="zh" title="初樸卡片" description="初樸建築師事務所歷年卡片，一年一張。當下關注的事，經過心與手，化成祝福。">
+<Base lang="zh" title="初樸卡片" description="初樸建築師事務所歷年卡片，一年一張。當下關注的事，經過心與手，化成祝福。" altHref="/en/members/" navHref="/members/">
   <h1 class="cards-title">初樸卡片</h1>
   <p class="cards-lead">當下關注的事，經過心與手，化成祝福。</p>
   {cards.map((c, i) => (
@@ -25,6 +25,7 @@ const cards = await Promise.all((await getCards()).map(async (c) => ({ ...c, pho
       </div>
     </section>
   ))}
+  <p class="cards-back"><a href="/members/">← 成員</a></p>
   <Lightbox />
 </Base>
 
@@ -37,6 +38,8 @@ const cards = await Promise.all((await getCards()).map(async (c) => ({ ...c, pho
   .card-text h2 span { font-size: var(--pp-fs-body); color: var(--pp-ink-sub); }
   .card-text p { margin: 0; color: var(--pp-ink-sub); }
   .card-text .card-material { margin-top: var(--pp-space-xs); font-size: var(--pp-fs-caption); }
+  .cards-back { margin: calc(var(--pp-space-xl) * 1.5) 0 0; font-size: var(--pp-fs-caption); }
+  .cards-back a { color: var(--pp-ink-sub); }
   .card-missing { margin: 0; height: 320px; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; color: var(--pp-ink-sub); background: var(--pp-bg-card-sub); border-radius: var(--pp-radius-control); }
 
   /* 橫卷左緣對齊右欄，只往右貼到畫面邊緣 */
