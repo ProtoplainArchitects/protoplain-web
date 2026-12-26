@@ -1,8 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
+import CardFeature from '../components/CardFeature.astro';
 import MembersList from '../components/MembersList.astro';
 ---
 <Base lang="zh" title="成員" description="初樸建築師事務所的成員，以及關係企業初樸自然構築工程有限公司、研究計畫「豐原計畫」。" altHref="/en/members/">
-  <h1 class="page-title">成員</h1>
+  <div class="section-head members-head">
+    <h1>成員</h1>
+    <a href="#cards">初樸卡片 ↓</a>
+  </div>
   <MembersList lang="zh" />
+  <!-- 初樸卡片由同仁動手做，歸在成員頁下；/cards/ 頁的導覽列也停在「成員」 -->
+  <div id="cards"><CardFeature /></div>
 </Base>
+
+<style>
+  .members-head { margin-bottom: var(--pp-space-lg); }
+  .members-head h1 { margin: 0; }
+  .members-head a { color: var(--pp-ink-sub); }
+  #cards { scroll-margin-top: calc(var(--pp-space-lg) * -1); }
+</style>

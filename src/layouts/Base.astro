@@ -9,8 +9,10 @@ interface Props {
   lang: 'zh' | 'en';
   /** 對應另一語言版本的路徑；沒有就連到該語言首頁 */
   altHref?: string;
+  /** 導覽列要停在哪一項；沒寫就依網址判斷，例如 /cards/ 歸在 /members/ */
+  navHref?: string;
 }
-const { title, description, lang, altHref } = Astro.props;
+const { title, description, lang, altHref, navHref } = Astro.props;
 const siteName = lang === 'en' ? 'ProtoPlain Architects' : '初樸建築師事務所';
 const fullTitle = title ? `${title}｜${siteName}` : siteName;
 const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
@@ -59,7 +61,7 @@ const path = Astro.url.pathname;
       </a>
       <nav aria-label={lang === 'en' ? 'Main' : '主要導覽'}>
         {nav.map((n) => (
-          <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+          <a href={n.href} aria-current={(navHref ? navHref === n.href && 'true' : path.startsWith(n.href) && 'page') || undefined}>{n.label}</a>
         ))}
         <a class="lang" href={alt.href} hreflang={lang === 'en' ? 'zh-Hant' : 'en'}>{alt.label}</a>
       </nav>
