@@ -25,6 +25,16 @@ from export_dots import CODES, SITE  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / 'src' / 'data' / 'project-index.json'
 
+# 只給索引頁用的補充對照：這些專案已有作品頁，不再另列一列無案名的紀錄（2026-12-26 核對原始資料並經確認）。
+# 不放進 export_dots.py 的 CODES，避免連帶改動歷年專案微塵的連結。
+INDEX_CODES = {
+    '110151A': 'stillness-seats',
+    '114198A': 'bamboo-light-pavilion',
+    '111158E': 'tectonics-of-the-island-2023',
+    '112165E': 'tectonics-of-the-island-2025',
+    '111154L': 'shibi-bamboo-forest',
+}
+
 
 def first(table, text):
     for label, words in table:
@@ -67,6 +77,10 @@ def main():
         cands = [p for p in projects if any(w in p['name'] or any(w in x for x in p['works']) for w in words)]
         if cands:
             slug_of.setdefault(max(cands, key=lambda p: p['w'] or 0)['k'], slug)
+
+    for p in projects:
+        if p['code'] in INDEX_CODES:
+            slug_of[p['k']] = INDEX_CODES[p['code']]
 
     rows = []
     for p in projects:
