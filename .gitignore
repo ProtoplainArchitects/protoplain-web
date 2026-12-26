@@ -6,3 +6,6 @@ dist/
 !.env.example
 .DS_Store
 .wrangler/
+
+# 索引頁匯出用的判讀關鍵字，含未公開專案的線索，只放本所內部
+index-keywords*.json

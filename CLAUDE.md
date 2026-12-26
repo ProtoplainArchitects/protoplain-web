@@ -31,7 +31,8 @@ src/components/             HomeStage（首頁兩軸滿版照）、AwardsFeature
                             CardFeature（初樸卡片入口，放最新一張；用在成員頁下方）
                             PhotoStrip（照片橫卷）、Lightbox（放大檢視）
                             ConstructionVideo、TectonicViewer、ManualReader（影片、模型、說明書）
-src/data/project-index.json 索引頁的歷年專案（scripts/export_index.py 由 pp-archive 匯出，只含年份、類別、類型、縣市）
+src/data/project-index.json 索引頁的歷年專案（scripts/export_index.py 由 pp-archive 匯出，只含年份、類別、類型、縣市）；
+                            判讀關鍵字 index-keywords.json 放本所內部，不進 repo
 src/data/index-meta.ts    網站作品在索引頁的類別、類型、縣市，新增作品時補一筆
 src/data/builds.ts          哪些作品有影片、模型、說明書，以及這些作品每張照片的說明與分組
 src/lib/photos.ts           讀取各作品 photos/ 資料夾
